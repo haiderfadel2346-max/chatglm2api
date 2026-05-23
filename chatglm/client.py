@@ -95,10 +95,10 @@ class ChatGLMClient:
             from fastapi import HTTPException
             raise HTTPException(status_code=429, detail="Too many requests, queue full")
 
-        use_web = kwargs.pop("use_web", False)
+        use_web = kwargs.pop("use_web", True)
         api_base = self.config.get("api_base", {}).get(
             "web" if use_web else "official",
-            "https://open.bigmodel.cn/api/paas/v4"
+            "https://chatglm.cn/chatglm/backend-api"
         )
 
         await account.refresh_token_if_needed()
@@ -206,13 +206,16 @@ class ChatGLMClient:
         if use_web:
             h["Origin"] = "https://chatglm.cn"
             h["Referer"] = "https://chatglm.cn/"
-            h["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            h["User-Agent"] = (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            )
         return h
 
     def _make_cookies(self, account, use_web):
-        if use_web:
-            return account.get_cookies_dict()
-        return None
+        # Always send cookies for Web API requests so the session is authenticated
+        return account.get_cookies_dict() if use_web else None
 
     def _convert_response(self, data, model):
         result = {
