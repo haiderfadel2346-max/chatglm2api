@@ -73,8 +73,9 @@
 
   "api_base": {
     "official": "https://open.bigmodel.cn/api/paas/v4",
-    "web": "https://chatglm.cn"
+    "web": "https://chatglm.cn/chatglm/backend-api"
   },
+
 
   "chat": {
     "temperature": 1.0,
